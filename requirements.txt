@@ -4,3 +4,8 @@ pytesseract
 Pillow
 opencv-python-headless
 numpy
+flake8
+black
+isort
+spacy
+openai
