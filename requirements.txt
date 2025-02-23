@@ -1,0 +1,6 @@
+pdfplumber
+python-docx
+pytesseract
+Pillow
+opencv-python-headless
+numpy
