@@ -1,25 +1,14 @@
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref } from "vue";
 import axios from "axios";
+import config from '../../config.json'
 
-const API_BASE_URL = "http://127.0.0.1:8000";
 const userMessage = ref("");
 const messages = ref([]);
 const isLoading = ref(false);
-const contextId = ref(null);
-
-// Get initial welcome message
-onMounted(async () => {
-  try {
-    const response = await axios.get(`${API_BASE_URL}/`);
-    messages.value.push({ 
-      sender: "bot", 
-      text: response.data.message 
-    });
-  } catch (error) {
-    console.error("Error getting welcome message:", error);
-  }
-});
+const endpoint = config.FILORA_API_URL;
+console.log(endpoint);
+const selectedFiles = ref([]);
 
 const sendMessage = async () => {
   if (!userMessage.value.trim()) return;
@@ -30,37 +19,55 @@ const sendMessage = async () => {
   isLoading.value = true;
 
   try {
-    const response = await axios.post(`${API_BASE_URL}/chat`, {
+    const response = await axios.post(endpoint, {
       message: userMessage.value,
-      context_id: contextId.value
     });
 
-    messages.value.push({ 
-      sender: "bot", 
-      text: response.data.reply 
-    });
-    
-    // Store context for next message
-    contextId.value = response.data.context_id;
+    messages.value.push({ sender: "bot", text: response.data.reply });
   } catch (error) {
     console.error("Error sending message:", error);
-    messages.value.push({ 
-      sender: "bot", 
-      text: "Sorry, I encountered an error. Please try again." 
-    });
+    messages.value.push({ sender: "bot", text: "Error: Unable to connect to the chatbot." });
   }
 
   isLoading.value = false;
   userMessage.value = "";
 };
+
+const uploadFiles = async () => {
+  if (selectedFiles.value.length === 0) return;
+
+  isLoading.value = true;
+
+  const formData = new FormData();
+  selectedFiles.value.forEach(file => {
+    formData.append('files', file);
+  });
+
+  try {
+    const response = await axios.post(`${endpoint}/process_cvs`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+
+    messages.value.push({ sender: "bot", text: "Files processed successfully." });
+    console.log(response.data);
+  } catch (error) {
+    console.error("Error uploading files:", error);
+    messages.value.push({ sender: "bot", text: "Error: Unable to process files." });
+  }
+
+  isLoading.value = false;
+  selectedFiles.value = [];
+};
 </script>
 
 <template>
   <div class="chat-container">
-    <h2>Ziya Chatbot</h2>
+    <h2>Filora AI HR</h2>
     <div class="chat-box">
       <div v-for="(msg, index) in messages" :key="index" :class="['message', msg.sender]">
-        <span>{{ msg.sender === "user" ? "You: " : "Ziya: " }}{{ msg.text }}</span>
+        <span>{{ msg.sender === "user" ? "You: " : "Filora: " }}{{ msg.text }}</span>
       </div>
       <div v-if="isLoading" class="message bot">Filora is thinking...</div>
     </div>
@@ -68,6 +75,11 @@ const sendMessage = async () => {
     <div class="input-box">
       <input v-model="userMessage" @keyup.enter="sendMessage" placeholder="Type your message..." />
       <button @click="sendMessage">Send</button>
+    </div>
+
+    <div class="file-upload">
+      <input type="file" multiple @change="e => selectedFiles.value = Array.from(e.target.files)" />
+      <button @click="uploadFiles">Upload CVs</button>
     </div>
   </div>
 </template>
@@ -135,5 +147,9 @@ button {
 
 button:hover {
   background: #0056b3;
+}
+
+.file-upload {
+  margin-top: 10px;
 }
 </style>
