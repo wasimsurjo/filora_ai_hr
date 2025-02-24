@@ -1,6 +1,6 @@
 BACKEND:
 
-# Document Processing Application
+# Filora AI CV Analyzer
 
 ## Prerequisites
 
