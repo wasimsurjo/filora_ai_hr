@@ -1,10 +1,12 @@
-from typing import List
+from typing import List, Optional
 from pydantic import BaseModel
+
 
 class PersonalInfo(BaseModel):
     email: str = ""
     phone: str = ""
     names: List[str] = []
+
 
 class EducationEntry(BaseModel):
     degree: str = ""
@@ -13,6 +15,7 @@ class EducationEntry(BaseModel):
     gpa: str = ""
     achievements: List[str] = []
 
+
 class WorkExperienceEntry(BaseModel):
     company: str = ""
     position: str = ""
@@ -20,6 +23,7 @@ class WorkExperienceEntry(BaseModel):
     location: str = ""
     responsibilities: List[str] = []
     achievements: List[str] = []
+
 
 class SkillsData(BaseModel):
     technical: List[str] = []
@@ -30,6 +34,7 @@ class SkillsData(BaseModel):
     databases: List[str] = []
     methodologies: List[str] = []
 
+
 class CVData(BaseModel):
     personal_info: PersonalInfo
     education: List[EducationEntry]
@@ -38,13 +43,17 @@ class CVData(BaseModel):
     projects: List[str] = []
     certifications: List[str] = []
 
+
 class WelcomeMessage(BaseModel):
     message: str
 
+
 class ChatRequest(BaseModel):
     message: str
-    context_id: str = None  # For maintaining conversation context
+    context_id: str = None
+    cv_ids: Optional[List[str]] = None
+
 
 class ChatResponse(BaseModel):
-    reply: str
-    context_id: str = None  # Return context for next message
+    message: str
+    context_id: Optional[str] = None

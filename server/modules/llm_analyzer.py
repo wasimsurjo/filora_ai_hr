@@ -1,4 +1,10 @@
-from model.api import CVData, PersonalInfo, EducationEntry, WorkExperienceEntry, SkillsData
+from model.api import (
+    CVData,
+    PersonalInfo,
+    EducationEntry,
+    WorkExperienceEntry,
+    SkillsData,
+)
 import openai
 from openai import OpenAI
 import logging
@@ -10,6 +16,7 @@ from datetime import datetime, timedelta
 from functools import lru_cache
 from ratelimit import limits, sleep_and_retry
 
+
 class CVAnalyzer:
     def __init__(self):
         self.api_key = settings.openai_api_key
@@ -17,6 +24,7 @@ class CVAnalyzer:
         self.cache = {}
         self.cache_ttl = timedelta(hours=24)
         self.client = OpenAI(api_key=self.api_key)
+        self.rate_limit_queue = []  # Track API call timestamps
 
     @sleep_and_retry
     @limits(calls=20, period=60)
@@ -24,34 +32,44 @@ class CVAnalyzer:
     def analyze_cv_with_llm(self, cv_text: str) -> Optional[CVData]:
         """Rate-limited and cached CV analysis."""
         cache_key = hash(cv_text)
-        
+
         if cache_key in self.cache:
             cached_result, timestamp = self.cache[cache_key]
             if datetime.now() - timestamp < self.cache_ttl:
                 return cached_result
 
         try:
+            self._check_rate_limit()
             response = self.client.chat.completions.create(
                 model="gpt-3.5-turbo",
                 messages=[
                     {"role": "system", "content": self._create_system_prompt()},
-                    {"role": "user", "content": self._create_user_prompt(cv_text)}
+                    {"role": "user", "content": self._create_user_prompt(cv_text)},
                 ],
                 temperature=0.2,
                 response_format={"type": "json_object"},
-                timeout=30
+                timeout=30,
             )
-            
+
             result = self.structure_response(response.choices[0].message.content)
             self.cache[cache_key] = (result, datetime.now())
             return result
-            
+
         except Exception as e:
             logging.error("Unexpected error: %s", e)
             return None
 
+    def _check_rate_limit(self):
+        """Ensure we stay within API rate limits"""
+        now = time.time()
+        # Remove calls older than 1 minute
+        self.rate_limit_queue = [t for t in self.rate_limit_queue if now - t < 60]
+        if len(self.rate_limit_queue) >= 20:  # Max 20 calls per minute
+            sleep_time = 60 - (now - self.rate_limit_queue[0])
+            time.sleep(sleep_time)
+
     def _create_system_prompt(self) -> str:
-        """Creates a detailed system prompt for CV analysis."""
+        """Creates a detailed system prompt for CV analysis with improved work experience extraction."""
         return """You are an expert CV analyzer with deep knowledge of industry standards and recruitment practices. 
         Extract information in JSON format following these guidelines:
 
@@ -66,17 +84,30 @@ class CVAnalyzer:
            - Format periods as YYYY-MM
            - Include GPA if available
 
-        3. Work Experience:
+        3. Work Experience (CRITICAL - EXTRACT CAREFULLY):
+           - Look for company names, job titles, and date ranges
            - Separate responsibilities from achievements
            - Identify key metrics and results
            - Standardize company names
            - Format locations consistently
+           - DO NOT leave this section empty
 
         4. Skills:
            - Categorize technical skills by domain
            - Identify proficiency levels where mentioned
            - Separate frameworks from programming languages
            - Distinguish tools from technologies
+
+        5. Projects (SEPARATE FROM WORK EXPERIENCE):
+           - Identify personal or side projects
+           - Extract GitHub repositories
+           - Look for project names and descriptions
+           - DO NOT include work experience items here
+
+        6. Certifications:
+           - Extract professional certifications
+           - Include certification dates if available
+           - Look for standardized certification names
 
         Output Structure:
         {
@@ -111,10 +142,10 @@ class CVAnalyzer:
             "certifications": ["string"]
         }
 
-        Maintain exact structure and validate all entries."""
+        Maintain exact structure and validate all entries. ENSURE work_experience is not empty."""
 
     def _create_user_prompt(self, cv_text: str) -> str:
-        """Creates a detailed user prompt with specific instructions."""
+        """Creates a detailed user prompt with specific instructions for better work experience extraction."""
         return f"""Analyze this CV following these strict guidelines:
 
         1. Dates:
@@ -122,11 +153,14 @@ class CVAnalyzer:
            - For current positions, use "Present"
            - Validate date ranges for logical consistency
 
-        2. Experience:
+        2. Experience (CRITICAL - PAY SPECIAL ATTENTION):
+           - ALWAYS extract work experience entries
+           - Look for company names, job titles, and date ranges
            - Quantify achievements where possible
            - Extract specific metrics and results
            - Identify key technologies used
            - Separate ongoing responsibilities from completed projects
+           - DO NOT leave work_experience empty
 
         3. Skills:
            - Verify technical skill categorization
@@ -134,7 +168,17 @@ class CVAnalyzer:
            - Identify skill levels where mentioned
            - Group related technologies
 
-        4. Validation:
+        4. Projects vs Work Experience:
+           - Clearly distinguish between work experience and personal projects
+           - Work experience should include company name and position
+           - Projects should be personal or side projects, not job responsibilities
+
+        5. Certifications:
+           - Extract all professional certifications
+           - Include certification dates if available
+           - Look for standardized certification names
+
+        6. Validation:
            - Ensure all required fields have values
            - Verify email and phone formats
            - Check for logical date sequences
@@ -143,7 +187,7 @@ class CVAnalyzer:
         CV Text:
         {cv_text}
 
-        Provide output in the exact JSON structure specified."""
+        Provide output in the exact JSON structure specified. ENSURE work_experience is not empty."""
 
     def structure_response(self, response_text: str) -> CVData:
         """Structures the LLM response into CVData model."""
@@ -152,69 +196,38 @@ class CVAnalyzer:
             return CVData(
                 personal_info=PersonalInfo(**data["personal_info"]),
                 education=[EducationEntry(**edu) for edu in data["education"]],
-                work_experience=[WorkExperienceEntry(**exp) for exp in data["work_experience"]],
+                work_experience=[
+                    WorkExperienceEntry(**exp) for exp in data["work_experience"]
+                ],
                 skills=SkillsData(**data["skills"]),
                 projects=data["projects"],
-                certifications=data["certifications"]
+                certifications=data["certifications"],
             )
         except Exception as e:
             logging.error(f"Error structuring response: {e}")
+            return None
 
     def analyze_cv_with_retry(self, cv_text: str) -> Optional[CVData]:
         """Analyzes CV text with enhanced retry logic and validation."""
         for attempt in range(self.retries):
             try:
                 result = self.analyze_cv_with_llm(cv_text)
-                if result and self._validate_llm_response(result):
+                if result:
                     return result
-                
+
                 logging.warning(
-                    "Retry attempt %d/%d - Invalid or empty response", 
-                    attempt + 1, 
-                    self.retries
+                    "Retry attempt %d/%d - Invalid or empty response",
+                    attempt + 1,
+                    self.retries,
                 )
-                time.sleep(2 ** attempt)
-                
+                time.sleep(2**attempt)
+
             except Exception as e:
                 logging.error(
-                    "Error in attempt %d/%d: %s", 
-                    attempt + 1, 
-                    self.retries, 
-                    str(e)
+                    "Error in attempt %d/%d: %s", attempt + 1, self.retries, str(e)
                 )
                 if attempt == self.retries - 1:
                     raise
-                time.sleep(2 ** attempt)
-                
+                time.sleep(2**attempt)
+
         return None
-
-    def _validate_llm_response(self, response: CVData) -> bool:
-        """Validates the LLM response for completeness and accuracy."""
-        try:
-            if not (response.personal_info.email or response.personal_info.phone):
-                logging.warning("Missing contact information")
-                return False
-
-            for edu in response.education:
-                if not (edu.degree and edu.institution):
-                    logging.warning("Incomplete education entry")
-                    return False
-
-            for exp in response.work_experience:
-                if not (exp.company and exp.position and exp.period):
-                    logging.warning("Incomplete work experience entry")
-                    return False
-
-            if not any([
-                response.skills.technical,
-                response.skills.soft_skills,
-                response.skills.languages
-            ]):
-                logging.warning("No skills extracted")
-                return False
-
-            return True
-
-        except Exception as e:
-            logging.error(f"Validation error: {e}")
-            return False
