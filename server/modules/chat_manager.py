@@ -1,8 +1,7 @@
-from typing import Dict, Optional, List
+from typing import Optional, List
 import uuid
 import time
 import logging
-import openai
 from openai import OpenAI
 from settings import Settings
 from model.api import CVData
@@ -25,6 +24,7 @@ class ChatManager:
     def get_or_create_context(
         self, context_id: Optional[str] = None
     ) -> tuple[str, ChatContext]:
+        """Get an existing chat context or create a new one if it doesn't exist."""
         self._cleanup_expired_contexts()
 
         if context_id and context_id in self.contexts:
@@ -37,6 +37,7 @@ class ChatManager:
         return new_id, self.contexts[new_id]
 
     def _cleanup_expired_contexts(self):
+        """Remove chat contexts that have exceeded their time-to-live."""
         current_time = time.time()
         expired_ids = [
             context_id
@@ -48,6 +49,7 @@ class ChatManager:
             del self.contexts[context_id]
 
     def add_cv_to_context(self, context_id: str, cv_data: CVData):
+        """Add CV data to a specific chat context."""
         if context_id in self.contexts:
             if cv_data not in self.contexts[context_id].cv_context:
                 self.contexts[context_id].cv_context.append(cv_data)
@@ -56,6 +58,7 @@ class ChatManager:
     def process_message(
         self, message: str, context_id: Optional[str] = None
     ) -> tuple[str, str]:
+        """Process a user message and generate an AI response using the chat context."""
         context_id, context = self.get_or_create_context(context_id)
 
         context.messages.append({"role": "user", "content": message})
@@ -88,6 +91,7 @@ class ChatManager:
             )
 
     def _create_system_message(self, context: ChatContext) -> str:
+        """Create a system message with CV context for the AI assistant."""
         if not context.cv_context:
             return "You are a helpful HR assistant that can analyze CVs and provide insights."
 

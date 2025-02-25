@@ -5,7 +5,6 @@ from model.api import (
     WorkExperienceEntry,
     SkillsData,
 )
-import openai
 from openai import OpenAI
 import logging
 import time
@@ -24,7 +23,7 @@ class CVAnalyzer:
         self.cache = {}
         self.cache_ttl = timedelta(hours=24)
         self.client = OpenAI(api_key=self.api_key)
-        self.rate_limit_queue = []  # Track API call timestamps
+        self.rate_limit_queue = [] 
 
     @sleep_and_retry
     @limits(calls=20, period=60)

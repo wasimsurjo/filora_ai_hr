@@ -12,14 +12,11 @@ class QueryProcessor:
     def process_query(self, query: str, cvs: List[CVData]) -> Dict[str, Any]:
         """Process a natural language query about CVs"""
         try:
-            # Create a new chat context with the CVs
             context_id, context = self.chat_manager.get_or_create_context()
 
-            # Add CVs to context
             for cv in cvs:
                 self.chat_manager.add_cv_to_context(context_id, cv)
 
-            # Process the query
             context_id, response = self.chat_manager.process_message(query, context_id)
 
             return {
@@ -45,12 +42,10 @@ class QueryProcessor:
             score = 0
             matched_skills = []
 
-            # Flatten all skills from the CV
             all_cv_skills = []
             for category, skill_list in cv.skills.__dict__.items():
                 all_cv_skills.extend(skill_list)
 
-            # Calculate match score
             for skill in skills:
                 skill_pattern = re.compile(rf"\b{re.escape(skill)}\b", re.IGNORECASE)
 
@@ -60,10 +55,8 @@ class QueryProcessor:
                         matched_skills.append(cv_skill)
                         break
 
-            # Calculate percentage match
             match_percentage = (score / len(skills)) * 100 if skills else 0
 
-            # Get candidate name
             name = (
                 ", ".join(cv.personal_info.names)
                 if cv.personal_info.names
@@ -77,20 +70,22 @@ class QueryProcessor:
                     "match_percentage": match_percentage,
                     "matched_skills": matched_skills,
                     "missing_skills": [
-                        s
-                        for s in skills
-                        if not any(skill_pattern.search(cs) for cs in all_cv_skills)
+                        skill
+                        for skill in skills
+                        if not any(
+                            re.compile(
+                                rf"\b{re.escape(skill)}\b", re.IGNORECASE
+                            ).search(cs)
+                            for cs in all_cv_skills
+                        )
                     ],
                 }
             )
 
-        # Sort by match percentage (descending)
         results.sort(key=lambda x: x["match_percentage"], reverse=True)
         return results
 
-    def compare_candidates(
-        self, cv_ids: List[str], cvs: List[CVData]
-    ) -> Dict[str, Any]:
+    def compare_candidates(self, cv_id: list, cvs: List[CVData]) -> Dict[str, Any]:
         """Compare multiple candidates based on their CVs"""
         if len(cvs) < 2:
             return {"error": "Need at least 2 CVs to compare"}
@@ -102,7 +97,6 @@ class QueryProcessor:
             "education_comparison": {},
         }
 
-        # Extract candidate info
         for cv in cvs:
             name = (
                 ", ".join(cv.personal_info.names)
@@ -110,17 +104,14 @@ class QueryProcessor:
                 else "Unknown"
             )
 
-            # Calculate total years of experience
             total_experience = 0
             for exp in cv.work_experience:
                 if exp.period:
                     years = self._calculate_experience_years(exp.period)
                     total_experience += years
 
-            # Get highest education level
             highest_education = self._determine_highest_education(cv.education)
 
-            # Add to candidates list
             comparison["candidates"].append(
                 {
                     "name": name,
@@ -133,7 +124,6 @@ class QueryProcessor:
                 }
             )
 
-        # Compare skills across candidates
         all_skills = set()
         for cv in cvs:
             for category, skills in cv.skills.__dict__.items():
@@ -167,16 +157,13 @@ class QueryProcessor:
         education_level = requirements.get("education_level", "")
 
         for cv in cvs:
-            # Calculate match scores
             required_match = 0
             preferred_match = 0
 
-            # Flatten all skills from the CV
             all_cv_skills = []
             for category, skill_list in cv.skills.__dict__.items():
                 all_cv_skills.extend(skill_list)
 
-            # Check required skills
             matched_required = []
             for skill in required_skills:
                 skill_pattern = re.compile(rf"\b{re.escape(skill)}\b", re.IGNORECASE)
@@ -184,7 +171,6 @@ class QueryProcessor:
                     required_match += 1
                     matched_required.append(skill)
 
-            # Check preferred skills
             matched_preferred = []
             for skill in preferred_skills:
                 skill_pattern = re.compile(rf"\b{re.escape(skill)}\b", re.IGNORECASE)
@@ -192,14 +178,12 @@ class QueryProcessor:
                     preferred_match += 1
                     matched_preferred.append(skill)
 
-            # Calculate total experience
             total_experience = 0
             for exp in cv.work_experience:
                 if exp.period:
                     years = self._calculate_experience_years(exp.period)
                     total_experience += years
 
-            # Check education
             education_match = False
             if education_level:
                 education_match = any(
@@ -207,7 +191,6 @@ class QueryProcessor:
                     for edu in cv.education
                 )
 
-            # Calculate overall match percentage
             required_weight = 0.6
             preferred_weight = 0.2
             experience_weight = 0.1
@@ -233,7 +216,6 @@ class QueryProcessor:
                 + education_score * education_weight
             ) * 100
 
-            # Get candidate name
             name = (
                 ", ".join(cv.personal_info.names)
                 if cv.personal_info.names
@@ -265,7 +247,6 @@ class QueryProcessor:
                 }
             )
 
-        # Sort by overall match (descending)
         results.sort(key=lambda x: x["overall_match"], reverse=True)
         return results
 
@@ -279,7 +260,6 @@ class QueryProcessor:
             start = parts[0].strip()
             end = parts[1].strip()
 
-            # Handle 'Present'
             if end.lower() == "present":
                 import datetime
 

@@ -1,4 +1,4 @@
-from pprint import pprint
+# from pprint import pprint
 from model.exceptions import DocumentProcessingError
 from pdfplumber import open as pdf_open
 from docx import Document
@@ -116,7 +116,7 @@ class DocumentProcessor:
                 logging.warning(
                     "Low resolution image detected, OCR results may be poor"
                 )
-                # Resize image for better OCR
+                
                 img_array = cv2.resize(
                     img_array, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC
                 )
@@ -124,7 +124,6 @@ class DocumentProcessor:
             img = cv2.cvtColor(img_array, cv2.COLOR_RGB2GRAY)
             img = cv2.threshold(img, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)[1]
 
-            # Configure Tesseract for better results
             custom_config = r"--oem 3 --psm 6"
             text = pytesseract.image_to_string(img, config=custom_config)
 
@@ -298,7 +297,7 @@ class DocumentProcessor:
             "databases": r"\b(MySQL|PostgreSQL|SQLite|Oracle|SQL Server|MongoDB|Cassandra|Redis|Elasticsearch|DynamoDB|Firebase|Firestore|Neo4j|CouchDB|MariaDB|Snowflake|BigQuery|Redshift)\b",
         }
 
-        # Add more comprehensive aliases
+   
         aliases = {
             "technical": {
                 "coding",
@@ -387,21 +386,17 @@ class DocumentProcessor:
         validated = []
 
         for skill in skills:
-            # Skip entries that are clearly not skills
             if len(skill) > 100 or not skill.strip():
                 continue
 
-            # Check against pattern
             if re.search(pattern, skill, re.IGNORECASE):
                 validated.append(skill)
                 continue
 
-            # Check against aliases
             if any(alias in skill.lower() for alias in aliases.get(category, set())):
                 validated.append(skill)
                 continue
 
-            # For technical skills, also check for common programming patterns
             if category == "technical" and re.search(
                 r"\b[A-Z][a-z]*(?:\+\+|#|\.js|\.NET)\b", skill
             ):
@@ -497,7 +492,6 @@ class DocumentProcessor:
         """Extracts work experience with improved pattern recognition."""
         work_experience = []
         
-        # Look for work experience section with multiple patterns
         experience_section = re.search(
             r"(?:Work Experience|Professional Experience|Employment|Career History|Experience)(.*?)(?:Education|Skills|Projects|Certifications|$)",
             text,
@@ -507,50 +501,44 @@ class DocumentProcessor:
         if experience_section:
             experience_text = experience_section.group(1)
             
-            # Split by job entries - look for company/position patterns
             job_entries = re.split(
                 r"\n(?=(?:[A-Z][a-zA-Z0-9\s&,.]+|[A-Z][a-z]+\s+[A-Z][a-z]+)(?:,|\s+at|\s+\||\.|\s+-\s+|\s+\(\d{4}))",
                 experience_text
             )
             
             for entry in job_entries:
-                if not entry.strip() or len(entry.strip()) < 20:  # Skip short entries
+                if not entry.strip() or len(entry.strip()) < 20:  
                     continue
                     
-                # Extract company name with improved patterns
                 company_match = re.search(
                     r"(?:at|with|for|@)?\s*([A-Z][A-Za-z0-9\s&,.]+?)(?:,|\n|\s-\s|\s\(|\s\||$)",
                     entry
                 )
                 
-                # Extract position with comprehensive job title patterns
                 position_match = re.search(
                     r"((?:Senior|Junior|Lead|Chief|Principal|Staff)?\s*(?:Software|Systems|Data|Web|Cloud|DevOps|Full Stack|Frontend|Backend|Mobile|UI/UX|Product|Project|Program|Technical|IT|HR|Marketing|Sales|Financial|Business|Operations)?\s*(?:Developer|Engineer|Manager|Analyst|Consultant|Director|Specialist|Lead|Architect|Designer|Administrator|Coordinator|Officer|Associate|Intern|Scientist|Researcher))",
                     entry,
                     re.IGNORECASE
                 )
                 
-                # Extract period with normalized date formats
+               
                 period_match = re.search(
                     r"((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}\s*(?:-|–|to)\s*(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}\s*(?:-|–|to)\s*Present|\d{4}\s*(?:-|–|to)\s*\d{4}|\d{4}\s*(?:-|–|to)\s*Present|\d{2}/\d{4}\s*(?:-|–|to)\s*\d{2}/\d{4}|\d{2}/\d{4}\s*(?:-|–|to)\s*Present)",
                     entry,
                     re.IGNORECASE
                 )
                 
-                # Extract location
+               
                 location_match = re.search(
                     r"(?:in|at)\s+([A-Z][A-Za-z\s,]+(?:,\s*[A-Z]{2})?)",
                     entry
                 )
                 
-                # Extract responsibilities and achievements
                 responsibilities = []
                 achievements = []
                 
-                # Look for bullet points with various markers
                 bullet_points = re.findall(r"[•*\-●■◆○◦➢➤▶►]\s*(.*?)(?=[•*\-●■◆○◦➢➤▶►]|\n\n|$)", entry)
-                
-                # If no bullet points found, try to extract sentences
+               
                 if not bullet_points:
                     sentences = re.findall(r"([A-Z][^.!?]*[.!?])", entry)
                     bullet_points = [s.strip() for s in sentences if len(s.strip()) > 20]
@@ -560,7 +548,6 @@ class DocumentProcessor:
                     if not point:
                         continue
                         
-                    # Classify as achievement or responsibility
                     if re.search(
                         r"(increased|decreased|improved|reduced|achieved|won|delivered|completed|launched|implemented|created|developed|designed|led|managed|%|\d+\s*%|saved|generated|revenue|profit|growth|success|award)",
                         point,
@@ -570,7 +557,6 @@ class DocumentProcessor:
                     else:
                         responsibilities.append(point)
                 
-                # If no company found, try to extract from the position
                 company = ""
                 if company_match:
                     company = company_match.group(1).strip()
@@ -582,7 +568,6 @@ class DocumentProcessor:
                     if company_from_pos:
                         company = company_from_pos.group(1).strip()
                 
-                # Create work experience entry
                 work_entry = {
                     "company": company,
                     "position": position_match.group(1).strip() if position_match else "",
@@ -592,7 +577,6 @@ class DocumentProcessor:
                     "achievements": achievements,
                 }
                 
-                # Only add if we have at least company or position
                 if work_entry["company"] or work_entry["position"]:
                     work_experience.append(work_entry)
         
@@ -667,7 +651,6 @@ class DocumentProcessor:
         """Extracts projects with improved pattern recognition."""
         projects = []
 
-        # Look for projects section with multiple patterns
         projects_section = re.search(
             r"(Projects|Personal Projects|Side Projects|Portfolio|GitHub Projects)(.*?)(Work Experience|Education|Skills|Certifications|$)",
             text,
@@ -677,7 +660,6 @@ class DocumentProcessor:
         if projects_section:
             projects_text = projects_section.group(2)
 
-            # Extract project entries with better pattern recognition
             project_entries = re.split(
                 r"\n(?=[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*\s*[:|]\s*|\n[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*\s*-\s*)",
                 projects_text,
@@ -685,18 +667,15 @@ class DocumentProcessor:
 
             for entry in project_entries:
                 entry = entry.strip()
-                if entry and len(entry) > 10:  # Minimum length to avoid fragments
-                    # Extract just the project name if possible
+                if entry and len(entry) > 10: 
                     project_name = re.search(r"^([A-Za-z0-9\s]+)(?::|–|-|\n)", entry)
                     if project_name:
                         projects.append(project_name.group(1).strip())
                     else:
-                        # Limit to first 100 chars to avoid including entire descriptions
                         projects.append(
                             entry[:100] + ("..." if len(entry) > 100 else "")
                         )
 
-        # If no projects found in dedicated section, look for GitHub/GitLab links
         if not projects:
             github_projects = re.findall(
                 r"(?:github\.com|gitlab\.com)/[a-zA-Z0-9_-]+/([a-zA-Z0-9_-]+)", text
@@ -705,7 +684,6 @@ class DocumentProcessor:
             for project in github_projects:
                 projects.append(project.replace("-", " ").title())
 
-        # Also look for project keywords in the text
         if not projects:
             project_keywords = re.findall(
                 r"(?:Developed|Created|Built|Implemented|Designed|Launched)\s+(?:a|an)\s+([A-Za-z0-9\s]+?(?:application|app|website|system|platform|tool|solution|framework|library))",
@@ -723,7 +701,6 @@ class DocumentProcessor:
         """Extracts certifications with improved pattern recognition."""
         certifications = []
 
-        # Look for certifications section with multiple patterns
         cert_section = re.search(
             r"(Certifications|Certificates|Professional Certifications|Credentials|Qualifications)(.*?)(Work Experience|Education|Skills|Projects|$)",
             text,
@@ -733,7 +710,6 @@ class DocumentProcessor:
         if cert_section:
             cert_text = cert_section.group(2)
 
-            # Extract certification entries with improved pattern
             cert_entries = re.findall(
                 r"[•*\-●■◆○◦➢➤▶►]?\s*([A-Za-z0-9\s\-']+(?:Certification|Certificate|Certified|Credential|CCNA|AWS|Azure|Google|Oracle|Microsoft|CompTIA|PMP|CISSP|CISA|Scrum|Agile|Professional|Specialist|Associate|Expert|Practitioner)[A-Za-z0-9\s\-']*)",
                 cert_text,
@@ -744,7 +720,6 @@ class DocumentProcessor:
                 if entry:
                     certifications.append(entry)
 
-        # If no certifications found in dedicated section, look for common certification patterns
         if not certifications:
             common_certs = re.findall(
                 r"((?:AWS|Azure|Google|Oracle|Microsoft|CompTIA|Cisco|ITIL|PMP|CISSP|CISA|CISM|CEH|CCNA|CCNP|MCSA|MCSE|CFA|CPA|Scrum|Agile|SAFe|PMI|TOGAF|PRINCE2|ISTQB|IIBA|CSM|CSPO|CSD|PSM|PSPO|ACP|Six Sigma|ITIL|COBIT)\s+[A-Za-z0-9\s\-']+(?:Certification|Certificate|Certified|Credential|Professional|Specialist|Associate|Expert|Practitioner)?)",
@@ -754,7 +729,6 @@ class DocumentProcessor:
             for cert in common_certs:
                 certifications.append(cert.strip())
 
-        # Also look for certification keywords
         if not certifications:
             cert_keywords = re.findall(
                 r"(Certified\s+[A-Za-z0-9\s\-']+(?:Professional|Specialist|Associate|Expert|Practitioner))",
