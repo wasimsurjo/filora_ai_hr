@@ -156,7 +156,7 @@ class DocumentProcessor:
 
     def _rule_based_parsing(self, text: str) -> CVData:
         """Original rule-based parsing logic"""
-        return CVData(
+        data= CVData(
             personal_info=PersonalInfo(**self._extract_personal_info(text)),
             education=[
                 EducationEntry(**entry) for entry in self._extract_education(text)
@@ -169,6 +169,8 @@ class DocumentProcessor:
             projects=self._extract_projects(text),
             certifications=self._extract_certifications(text),
         )
+        logging.info(f"Rule-based parsing results: {data}")
+        return data
 
     def _merge_parsing_results(self, rule_based: CVData, llm_based: CVData) -> CVData:
         """Merges results from both parsing approaches."""
