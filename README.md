@@ -1,30 +1,46 @@
 # Filora AI CV Analyzer
 
-##BACKEND:
-```cd server```
+## BACKEND:
+```
+cd server
+```
 
-###Install Tesseract OCR:
+### Install Tesseract OCR:
 
-```sudo apt update```
-```sudo apt install tesseract-ocr```
+```
+sudo apt update
+```
+```
+sudo apt install tesseract-ocr
+```
 
-###Set up Python virtual environment:
+### Set up Python virtual environment:
 
 Create virtual environment:
-```python3 -m venv venv```
+```
+python3 -m venv venv
+```
 
 Activate virtual environment:
 On Linux/Mac:
-```source venv/bin/activate```
+```
+source venv/bin/activate
+```
 
 On Windows:
-```.\venv\Scripts\activate```
+```
+.\venv\Scripts\activate
+```
 
-###Install dependencies:
-```pip install -r requirements.txt```
+### Install dependencies:
+```
+pip install -r requirements.txt
+```
 
 Install spaCy model:
-```python -m spacy download en_core_web_sm```
+```
+python -m spacy download en_core_web_sm
+```
 
 ## Configuration
 
@@ -41,12 +57,16 @@ Install spaCy model:
 ## Usage
 
 To run the application, use the following command:
-```uvicorn app:app --reload```
+```
+uvicorn app:app --reload
+```
 
 
-FRONTEND:
+## FRONTEND:
 
-```cd client```
+```
+cd client
+```
 
 To set up the project, run the following command to install all necessary dependencies:
 ```
