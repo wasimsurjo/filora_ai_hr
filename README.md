@@ -1,4 +1,4 @@
-# Filora AI CV Analyzer
+# Filora AI CV Analyzer 
 
 ## Project Summary
 
@@ -20,6 +20,22 @@ Filora AI can be extended to create:
 5. Freelancer Marketplace: Match freelancers with projects based on skill requirements
 6. Internal Talent Management: Help large organizations discover internal talent for new projects or roles
 7. Interview Preparation: Generate tailored interview questions based on CV analysis and job requirements
+
+### Future Work:
+
+1. Improve CV parsing:
+   - Handle more complex document formats (e.g., scanned documents, multi-page resumes)
+   - Extract information from non-standard sections (e.g., "References" page)
+   - Enhance skill extraction by analyzing context and synonyms
+   - Include more detailed project information (e.g., roles, responsibilities, technologies used)
+
+2. Add more features to the search and comparison capabilities
+3. Add more features to the job matching capabilities
+4. Improve the chat interface:
+   - Add more natural language processing capabilities
+   - Implement context-aware responses
+   - Include more complex query capabilities (e.g., "find candidates with experience in both Java and Python")
+
 
 The modular architecture makes Filora AI highly extensible, allowing developers to build specialized HR tech solutions without starting from scratch. The combination of traditional NLP techniques with modern LLMs provides a robust foundation for accurate document understanding that can be applied across various HR and recruitment workflows.
 
