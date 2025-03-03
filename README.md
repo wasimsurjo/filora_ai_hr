@@ -1,36 +1,30 @@
-BACKEND:
-
 # Filora AI CV Analyzer
 
-## Prerequisites
+##BACKEND:
+```cd server```
 
-- Python 3.x
-- Tesseract OCR
+###Install Tesseract OCR:
 
-## Installation
+```sudo apt update```
+```sudo apt install tesseract-ocr```
 
-1. Install Tesseract OCR:
-
-\\\sudo apt update\\\
-\\\sudo apt install tesseract-ocr\\\
-
-2. Set up Python virtual environment:
+###Set up Python virtual environment:
 
 Create virtual environment:
-\\\python3 -m venv venv\\\
+```python3 -m venv venv```
 
 Activate virtual environment:
 On Linux/Mac:
-\\\source venv/bin/activate\\\
+```source venv/bin/activate```
 
 On Windows:
-\\\.\venv\Scripts\activate\\\
+```.\venv\Scripts\activate```
 
-3. Install dependencies:
-\\\pip install -r requirements.txt\\\
+###Install dependencies:
+```pip install -r requirements.txt```
 
-4. Install spaCy model:
-\\\python -m spacy download en_core_web_sm\\\
+Install spaCy model:
+```python -m spacy download en_core_web_sm```
 
 ## Configuration
 
@@ -47,12 +41,13 @@ On Windows:
 ## Usage
 
 To run the application, use the following command:
-\\\uvicorn app:app --reload\\\
+```uvicorn app:app --reload```
 
 
 FRONTEND:
 
-## Project setup
+```cd client```
+
 To set up the project, run the following command to install all necessary dependencies:
 ```
 npm install
@@ -90,12 +85,16 @@ npm run lint
 ### Deployment
 To deploy the application, ensure you have built the project using `npm run build`. The output will be in the `dist/` directory, which can be served by any static file server.
 
-### Customize configuration
-For more configuration options, see the [Vue CLI Configuration Reference](https://cli.vuejs.org/config/).
 
 ### Additional Notes
 - Ensure that the backend server is running and accessible at the URL specified in `config.json`.
 - The `.gitignore` file is configured to ignore common files and directories such as `node_modules`, `dist`, and local environment files.
 
 
+LICENSE:
 
+MIT License
+
+Copyright (c) 2025 Filora AI
+
+FORK and use as you want.
