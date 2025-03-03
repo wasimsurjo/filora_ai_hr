@@ -1,5 +1,28 @@
 # Filora AI CV Analyzer
 
+## Project Summary
+
+### What Filora AI Does
+Filora AI is a sophisticated CV/resume analysis platform that leverages both rule-based parsing and AI-powered language models to extract structured information from resumes. The system offers:
+
+1. Intelligent CV Parsing: Extracts personal information, education, work experience, skills, projects, and certifications from various document formats (PDF, DOCX, images)
+2. Advanced Search Capabilities: Allows searching for candidates by specific skills, with percentage-based matching
+3. Candidate Comparison: Provides side-by-side comparison of multiple candidates based on experience, education, and skills
+4. Job Matching: Matches candidates against job requirements with detailed scoring on required/preferred skills, experience, and education
+5. Conversational Interface: Offers a chat-based interface to query information about candidates and perform operations
+
+### How It Can Be Used
+Filora AI can be extended to create:
+1. Automated Recruitment Platform: Build a complete recruitment system that automatically screens and ranks candidates
+2. HR Analytics Tool: Extend the comparison features to generate insights about talent pools and skill gaps
+3. Career Development System: Adapt it to analyze skills gaps between a person's CV and job requirements, suggesting training paths
+4. Educational Institution Tool: Help universities match students with internships or job opportunities based on their skills
+5. Freelancer Marketplace: Match freelancers with projects based on skill requirements
+6. Internal Talent Management: Help large organizations discover internal talent for new projects or roles
+7. Interview Preparation: Generate tailored interview questions based on CV analysis and job requirements
+
+The modular architecture makes Filora AI highly extensible, allowing developers to build specialized HR tech solutions without starting from scratch. The combination of traditional NLP techniques with modern LLMs provides a robust foundation for accurate document understanding that can be applied across various HR and recruitment workflows.
+
 ## BACKEND:
 ```
 cd server
@@ -110,11 +133,5 @@ To deploy the application, ensure you have built the project using `npm run buil
 - Ensure that the backend server is running and accessible at the URL specified in `config.json`.
 - The `.gitignore` file is configured to ignore common files and directories such as `node_modules`, `dist`, and local environment files.
 
-
-LICENSE:
-
-MIT License
-
-Copyright (c) 2025 Filora AI
 
 FORK and use as you want.
