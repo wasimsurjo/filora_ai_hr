@@ -100,7 +100,7 @@ class ChatManager:
         )
 
         for i, cv in enumerate(context.cv_context):
-            system_message += f"CV #{i+1}:\n"
+            system_message += f"CV #{i + 1}:\n"
 
             names = (
                 ", ".join(cv.personal_info.names)

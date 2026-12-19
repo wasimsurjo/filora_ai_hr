@@ -116,7 +116,7 @@ class DocumentProcessor:
                 logging.warning(
                     "Low resolution image detected, OCR results may be poor"
                 )
-                
+
                 img_array = cv2.resize(
                     img_array, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC
                 )
@@ -156,7 +156,7 @@ class DocumentProcessor:
 
     def _rule_based_parsing(self, text: str) -> CVData:
         """Original rule-based parsing logic"""
-        data= CVData(
+        data = CVData(
             personal_info=PersonalInfo(**self._extract_personal_info(text)),
             education=[
                 EducationEntry(**entry) for entry in self._extract_education(text)
@@ -299,7 +299,6 @@ class DocumentProcessor:
             "databases": r"\b(MySQL|PostgreSQL|SQLite|Oracle|SQL Server|MongoDB|Cassandra|Redis|Elasticsearch|DynamoDB|Firebase|Firestore|Neo4j|CouchDB|MariaDB|Snowflake|BigQuery|Redshift)\b",
         }
 
-   
         aliases = {
             "technical": {
                 "coding",
@@ -493,63 +492,61 @@ class DocumentProcessor:
     def _extract_work_experience(self, text: str) -> List[dict]:
         """Extracts work experience with improved pattern recognition."""
         work_experience = []
-        
+
         experience_section = re.search(
             r"(?:Work Experience|Professional Experience|Employment|Career History|Experience)(.*?)(?:Education|Skills|Projects|Certifications|$)",
             text,
             re.DOTALL | re.IGNORECASE,
         )
-        
+
         if experience_section:
             experience_text = experience_section.group(1)
-            
+
             job_entries = re.split(
                 r"\n(?=(?:[A-Z][a-zA-Z0-9\s&,.]+|[A-Z][a-z]+\s+[A-Z][a-z]+)(?:,|\s+at|\s+\||\.|\s+-\s+|\s+\(\d{4}))",
                 experience_text
             )
-            
+
             for entry in job_entries:
-                if not entry.strip() or len(entry.strip()) < 20:  
+                if not entry.strip() or len(entry.strip()) < 20:
                     continue
-                    
+
                 company_match = re.search(
                     r"(?:at|with|for|@)?\s*([A-Z][A-Za-z0-9\s&,.]+?)(?:,|\n|\s-\s|\s\(|\s\||$)",
                     entry
                 )
-                
+
                 position_match = re.search(
                     r"((?:Senior|Junior|Lead|Chief|Principal|Staff)?\s*(?:Software|Systems|Data|Web|Cloud|DevOps|Full Stack|Frontend|Backend|Mobile|UI/UX|Product|Project|Program|Technical|IT|HR|Marketing|Sales|Financial|Business|Operations)?\s*(?:Developer|Engineer|Manager|Analyst|Consultant|Director|Specialist|Lead|Architect|Designer|Administrator|Coordinator|Officer|Associate|Intern|Scientist|Researcher))",
                     entry,
                     re.IGNORECASE
                 )
-                
-               
+
                 period_match = re.search(
                     r"((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}\s*(?:-|–|to)\s*(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}\s*(?:-|–|to)\s*Present|\d{4}\s*(?:-|–|to)\s*\d{4}|\d{4}\s*(?:-|–|to)\s*Present|\d{2}/\d{4}\s*(?:-|–|to)\s*\d{2}/\d{4}|\d{2}/\d{4}\s*(?:-|–|to)\s*Present)",
                     entry,
                     re.IGNORECASE
                 )
-                
-               
+
                 location_match = re.search(
                     r"(?:in|at)\s+([A-Z][A-Za-z\s,]+(?:,\s*[A-Z]{2})?)",
                     entry
                 )
-                
+
                 responsibilities = []
                 achievements = []
-                
+
                 bullet_points = re.findall(r"[•*\-●■◆○◦➢➤▶►]\s*(.*?)(?=[•*\-●■◆○◦➢➤▶►]|\n\n|$)", entry)
-               
+
                 if not bullet_points:
                     sentences = re.findall(r"([A-Z][^.!?]*[.!?])", entry)
                     bullet_points = [s.strip() for s in sentences if len(s.strip()) > 20]
-                
+
                 for point in bullet_points:
                     point = point.strip()
                     if not point:
                         continue
-                        
+
                     if re.search(
                         r"(increased|decreased|improved|reduced|achieved|won|delivered|completed|launched|implemented|created|developed|designed|led|managed|%|\d+\s*%|saved|generated|revenue|profit|growth|success|award)",
                         point,
@@ -558,7 +555,7 @@ class DocumentProcessor:
                         achievements.append(point)
                     else:
                         responsibilities.append(point)
-                
+
                 company = ""
                 if company_match:
                     company = company_match.group(1).strip()
@@ -569,7 +566,7 @@ class DocumentProcessor:
                     )
                     if company_from_pos:
                         company = company_from_pos.group(1).strip()
-                
+
                 work_entry = {
                     "company": company,
                     "position": position_match.group(1).strip() if position_match else "",
@@ -578,10 +575,10 @@ class DocumentProcessor:
                     "responsibilities": responsibilities,
                     "achievements": achievements,
                 }
-                
+
                 if work_entry["company"] or work_entry["position"]:
                     work_experience.append(work_entry)
-        
+
         return work_experience
 
     def _extract_skills(self, text: str) -> dict:
@@ -669,7 +666,7 @@ class DocumentProcessor:
 
             for entry in project_entries:
                 entry = entry.strip()
-                if entry and len(entry) > 10: 
+                if entry and len(entry) > 10:
                     project_name = re.search(r"^([A-Za-z0-9\s]+)(?::|–|-|\n)", entry)
                     if project_name:
                         projects.append(project_name.group(1).strip())
