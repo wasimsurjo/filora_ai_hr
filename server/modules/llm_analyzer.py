@@ -23,7 +23,7 @@ class CVAnalyzer:
         self.cache = {}
         self.cache_ttl = timedelta(hours=24)
         self.client = OpenAI(api_key=self.api_key)
-        self.rate_limit_queue = [] 
+        self.rate_limit_queue = []
 
     @sleep_and_retry
     @limits(calls=20, period=60)
@@ -69,7 +69,7 @@ class CVAnalyzer:
 
     def _create_system_prompt(self) -> str:
         """Creates a detailed system prompt for CV analysis with improved work experience extraction."""
-        return """You are an expert CV analyzer with deep knowledge of industry standards and recruitment practices. 
+        return """You are an expert CV analyzer with deep knowledge of industry standards and recruitment practices.
         Extract information in JSON format following these guidelines:
 
         1. Personal Information:

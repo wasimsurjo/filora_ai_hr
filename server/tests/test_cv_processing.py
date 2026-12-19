@@ -70,7 +70,7 @@ def test_cv_processing():
 
     # Test batch CV processing
     logging.info("\nTesting batch CV processing:")
-    batch_results = test_batch_cvs(
+    test_batch_cvs(
         cv_files[:5], f"{BASE_URL}/process_cvs"
     )  # Process first 3 CVs
 
@@ -179,7 +179,7 @@ def test_batch_cvs(file_paths, url):
             results = response.json()
             logging.info(f"Successfully processed {len(results)} CVs")
             for i, result in enumerate(results):
-                logging.info(f"\nResults for CV {i+1}:")
+                logging.info(f"\nResults for CV {i + 1}:")
                 log_cv_data(result)
             return results
         else:

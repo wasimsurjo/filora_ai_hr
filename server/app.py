@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from model.api import WelcomeMessage, ChatRequest, ChatResponse
 from router.messenger import msg_router
